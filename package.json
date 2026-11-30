@@ -1,8 +1,13 @@
 {
-  "name": "aralik-2026-calendar",
+  "name": "julies-jazz-calendar",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "dev": "vercel dev"
+  },
   "dependencies": {
-    "@vercel/blob": "^2.0.0"
+    "@vercel/blob": "^1.0.2",
+    "formidable": "^3.5.2"
   }
 }
