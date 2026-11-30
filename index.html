@@ -1,41 +1,21 @@
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Julie's Jazz — Aralık 2026</title>
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Julie's Jazz | December 2026</title>
 <style>
-:root{--bg:#11100f;--panel:#1b1918;--line:#393431;--text:#f4eee8;--muted:#aaa19a;--red:#b72b30}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-header{max-width:1100px;margin:auto;padding:32px 22px 18px;display:flex;align-items:end;justify-content:space-between;gap:20px}
-.brand{letter-spacing:.25em;font-size:12px;color:#d9c9b9}.heading{font-family:Georgia,serif;font-size:clamp(34px,5vw,60px);margin:12px 0 5px;font-weight:400}.sub{color:var(--muted);font-size:13px}
-main{max-width:1100px;margin:auto;padding:10px 22px 50px}.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:9px}.weekday{text-align:center;color:var(--muted);font-size:12px;padding:10px}
-.day{min-height:145px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;position:relative;cursor:pointer;transition:.15s}.day:hover{border-color:#b72b30}.num{font-size:14px;color:#c7b9af}.day.empty{background:transparent;border:0;cursor:default}.thumbs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:9px}.thumb{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px}.count{font-size:11px;color:var(--muted);margin-top:5px}
-footer{color:var(--muted);text-align:center;padding:25px;font-size:12px}
-.overlay{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.overlay.show{display:flex}.modal{width:min(600px,100%);max-height:90vh;overflow:auto;background:#211e1c;border:1px solid var(--line);border-radius:12px;padding:20px}.modalhead{display:flex;justify-content:space-between;align-items:center}.modal h2{font-family:Georgia,serif;font-weight:400}.close{background:none;border:0;color:white;font-size:25px;cursor:pointer}.upload{display:block;border:1px dashed #777;padding:22px;text-align:center;border-radius:8px;cursor:pointer;color:#ddd;margin:15px 0}.upload input{display:none}.images{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.item{border:1px solid var(--line);border-radius:7px;overflow:hidden}.item img{width:100%;aspect-ratio:1;object-fit:cover;display:block}.itemactions{display:flex;justify-content:space-between;padding:9px}.itemactions a,.itemactions button{color:#eee;background:#38322f;border:0;padding:8px 10px;border-radius:5px;font-size:12px;text-decoration:none;cursor:pointer}.status{color:var(--muted);font-size:13px;min-height:20px}.hint{color:var(--muted);font-size:12px;line-height:1.5}
-@media(max-width:700px){header{padding-top:22px}.grid{gap:4px}.weekday{padding:6px 1px}.day{min-height:90px;padding:6px;border-radius:5px}.thumbs{grid-template-columns:1fr;gap:2px}.thumb:nth-child(n+2){display:none}.count{font-size:9px}.num{font-size:12px}}
-</style>
-</head>
-<body>
-<header><div><div class="brand">JULIE'S JAZZ</div><h1 class="heading">December 2026</h1><div class="sub">Etkinlik görselleri · Ortak takvim</div></div></header>
-<main><div class="grid" id="calendar"></div></main>
-<footer>Julie's Jazz · Shared Event Calendar</footer>
-<div class="overlay" id="overlay"><div class="modal">
-<div class="modalhead"><h2 id="modalTitle">1 Aralık</h2><button class="close" id="close" aria-label="Kapat">×</button></div>
-<label class="upload">＋ Görsel yüklemek için tıklayın<input type="file" id="files" accept="image/*" multiple></label>
-<div class="status" id="status"></div><div class="images" id="images"></div>
-<p class="hint">Görselleri takvime ekleyen herkes görüntüleyebilir, indirebilir veya silebilir.</p>
-</div></div>
+*{box-sizing:border-box}body{margin:0;background:#111;color:#f4eee8;font-family:Arial,sans-serif}header{max-width:1100px;margin:auto;padding:35px 22px 24px}.brand{font-size:12px;letter-spacing:.3em;color:#c8a98d}.title{font-family:Georgia,serif;font-size:clamp(38px,6vw,68px);font-weight:normal;margin:15px 0 8px}.desc{font-size:13px;color:#aaa}.wrap{max-width:1100px;margin:auto;padding:0 22px 45px}.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.weekday{text-align:center;color:#aaa;padding:10px 0;font-size:12px}.day{min-height:140px;border:1px solid #393431;border-radius:7px;padding:10px;background:#1b1918}.num{font-size:13px;color:#b9a99b}.imgs{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:5px}.imgs a{display:block}.imgs img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:4px;display:block}.empty{border:0;background:transparent}.emptyday{min-height:140px}.footer{text-align:center;color:#777;font-size:12px;padding:20px}.overlay{display:none;position:fixed;inset:0;background:#000d;z-index:2;align-items:center;justify-content:center;padding:20px}.overlay.open{display:flex}.viewer{max-width:90vw;max-height:90vh;position:relative}.viewer img{max-width:90vw;max-height:82vh;object-fit:contain;display:block}.viewer a{display:inline-block;color:#fff;background:#332d29;padding:10px 14px;border-radius:5px;text-decoration:none;margin-top:10px}.x{position:absolute;right:0;top:-40px;border:0;background:none;color:#fff;font-size:30px;cursor:pointer}@media(max-width:700px){.grid{gap:3px}.weekday{padding:5px 0}.day{min-height:82px;padding:5px}.imgs{grid-template-columns:1fr}.imgs a:nth-child(n+2){display:none}.emptyday{min-height:82px}.num{font-size:11px}}
+</style></head><body>
+<header><div class="brand">JULIE'S JAZZ</div><h1 class="title">December 2026</h1><div class="desc">EVENT VISUALS · SHARED CALENDAR</div></header>
+<div class="wrap"><div class="grid" id="grid"></div></div><div class="footer">Julie's Jazz · December 2026</div>
+<div class="overlay" id="overlay"><div class="viewer"><button class="x" id="close">×</button><img id="large"><a id="download" download>Görseli indir</a></div></div>
 <script>
-const names=["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"], monthNames=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
-const calendar=document.getElementById('calendar'),overlay=document.getElementById('overlay'),files=document.getElementById('files'),statusEl=document.getElementById('status'),imagesEl=document.getElementById('images');
-let selectedDay=null,items={};
-async function load(){try{const r=await fetch('/api/calendar');if(!r.ok)throw Error('Takvim yüklenemedi');items=await r.json();if(!items||typeof items!=='object')items={};}catch(e){items={};console.warn(e)}render();}
-function render(){calendar.innerHTML='';names.forEach(n=>{let el=document.createElement('div');el.className='weekday';el.textContent=n.slice(0,2);calendar.append(el)});
-let offset=(new Date(2026,11,1).getDay()+6)%7;for(let i=0;i<offset;i++){let e=document.createElement('div');e.className='day empty';calendar.append(e)}
-for(let d=1;d<=31;d++){let cell=document.createElement('div');cell.className='day';cell.innerHTML=`<div class="num">${d}</div>`;let arr=items[d]||[];if(arr.length){let thumbs=document.createElement('div');thumbs.className='thumbs';arr.slice(0,4).forEach(it=>{let im=document.createElement('img');im.className='thumb';im.src=it.url;im.alt='Etkinlik görseli';thumbs.append(im)});cell.append(thumbs);let c=document.createElement('div');c.className='count';c.textContent=arr.length+' görsel';cell.append(c)}cell.addEventListener('click',()=>openDay(d));calendar.append(cell)}}
-function openDay(d){selectedDay=d;document.getElementById('modalTitle').textContent=d+' '+monthNames[11]+' 2026';statusEl.textContent='';renderImages();overlay.classList.add('show')}
-function renderImages(){imagesEl.innerHTML='';(items[selectedDay]||[]).forEach((it,i)=>{let card=document.createElement('div');card.className='item';let im=document.createElement('img');im.src=it.url;let actions=document.createElement('div');actions.className='itemactions';let a=document.createElement('a');a.href=it.url;a.download=it.name||'julies-event';a.target='_blank';a.textContent='İndir';let b=document.createElement('button');b.textContent='Sil';b.onclick=async()=>{if(!confirm('Bu görsel silinsin mi?'))return;statusEl.textContent='Siliniyor…';try{await fetch('/api/upload',{method:'DELETE',headers:{'Content-Type':'application/json'},body:JSON.stringify({day:selectedDay,index:i})});await load();renderImages();statusEl.textContent='Görsel silindi.'}catch(e){statusEl.textContent='Silme başarısız.'}};actions.append(a,b);card.append(im,actions);imagesEl.append(card)})}
-document.getElementById('close').onclick=()=>overlay.classList.remove('show');overlay.onclick=e=>{if(e.target===overlay)overlay.classList.remove('show')};
-files.onchange=async()=>{if(!files.files.length)return;statusEl.textContent='Yükleniyor…';for(const f of files.files){try{let fd=new FormData();fd.append('day',selectedDay);fd.append('file',f);let r=await fetch('/api/upload',{method:'POST',body:fd});let j=await r.json();if(!r.ok)throw Error(j.error||'Yükleme başarısız');}catch(e){statusEl.textContent=e.message;files.value='';return}}files.value='';await load();renderImages();statusEl.textContent='Görsel(ler) eklendi.'};
-load();
+/* Place images in images/ and add them to the day below.
+   Example: "images/dec-01-poster.jpg" */
+const imageMap={
+  1:[],2:[],3:[],4:[],5:[],6:[],7:[],8:[],9:[],10:[],11:[],12:[],13:[],14:[],15:[],16:[],17:[],18:[],19:[],20:[],21:[],22:[],23:[],24:[],25:[],26:[],27:[],28:[],29:[],30:[],31:[]
+};
+const names=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],grid=document.getElementById('grid');
+names.forEach(n=>{let el=document.createElement('div');el.className='weekday';el.textContent=n;grid.append(el)});
+let off=(new Date(2026,11,1).getDay()+6)%7;for(let i=0;i<off;i++){let e=document.createElement('div');e.className='empty emptyday';grid.append(e)}
+for(let d=1;d<=31;d++){let c=document.createElement('div');c.className='day';c.innerHTML=`<div class="num">${d}</div>`;let arr=imageMap[d]||[];if(arr.length){let imgs=document.createElement('div');imgs.className='imgs';arr.forEach(src=>{let a=document.createElement('a');a.href=src;let im=document.createElement('img');im.src=src;im.alt='Etkinlik görseli';im.loading='lazy';a.append(im);a.onclick=e=>{e.preventDefault();show(src)};imgs.append(a)});c.append(imgs)}grid.append(c)}
+const overlay=document.getElementById('overlay'),large=document.getElementById('large'),download=document.getElementById('download');function show(src){large.src=src;download.href=src;overlay.classList.add('open')}document.getElementById('close').onclick=()=>overlay.classList.remove('open');overlay.onclick=e=>{if(e.target===overlay)overlay.classList.remove('open')};
 </script></body></html>
