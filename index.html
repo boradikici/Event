@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Aralık 2026 Etkinlik Takvimi</title>
+<title>December 2026 Events</title>
 <style>
 :root{--bg:#0a0f14;--fg:#fff;--mut:#5f6874;--bar:#161d25;--btn:#fff;--btnfg:#0a0f14;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#fff;--fg:#111;--mut:#9aa1ab;--bar:#f0f2f5;--btn:#111;--btnfg:#fff;color-scheme:light}}
@@ -36,121 +36,161 @@ button.b:disabled{opacity:.4;cursor:default}
 #big{flex:1;min-height:0;max-width:100%;object-fit:contain;border-radius:10px}
 .act{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;justify-content:center}
 .hint{font-size:12px;color:#aab;margin-top:8px;text-align:center;min-height:16px}
+.cell video{position:absolute;inset:6%;width:88%;height:88%;border-radius:50%;object-fit:cover;pointer-events:none}
+.pbar{height:6px;border-radius:3px;background:rgba(127,127,127,.3);overflow:hidden;margin:0 0 14px}
+.pbar i{display:block;height:100%;width:0;background:var(--btn)}
+.login{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.login input{flex:1;min-width:140px;padding:11px 12px;border-radius:10px;border:1px solid var(--mut);background:var(--bar);color:var(--fg);font:inherit;font-size:15px}
+#media{flex:1;min-height:0;width:100%;display:flex;justify-content:center}
+#media video,#media img{max-width:100%;max-height:100%;border-radius:10px;object-fit:contain}
+a.b{text-decoration:none;display:inline-block}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>Aralık 2026</h1>
-  <p class="sub">Bir güne dokun, o günün etkinlik görselini aç ve indir.</p>
+  <h1>December 2026</h1>
+  <p class="sub">Tap a day to watch and download that day’s event.</p>
   <div id="bar"></div>
   <div id="root"></div>
 </div>
 <div id="ov" role="dialog" aria-modal="true">
   <div class="top"><b id="ovt"></b><button class="x" id="xb" aria-label="Kapat">✕</button></div>
-  <img id="big" alt="Etkinlik görseli">
+  <div id="media"></div>
   <div class="act" id="act"></div>
   <div class="hint" id="hint"></div>
 </div>
-<input type="file" id="file" accept="image/*" hidden>
-<script type="application/json" id="state">{"images":{}}</script>
-<script>
-(function(){
-var state;
-try{state=JSON.parse(document.getElementById('state').textContent)}catch(e){state={images:{}}}
-if(!state||!state.images)state={images:{}};
-var editor=location.hash==='#admin',dirty=false,pickDay=null;
-var $=function(i){return document.getElementById(i)};
-var DOW=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'];
+<input type="file" id="file" accept="video/*,image/*" hidden>
+<script type="module">
+
+// ====== FIREBASE AYARLARI: Firebase konsolundan kopyalayıp doldur ======
+const firebaseConfig = {
+  apiKey: "",
+  authDomain: "",
+  projectId: "",
+  storageBucket: "",
+  messagingSenderId: "",
+  appId: ""
+};
+// ======================================================================
+
+let initializeApp,getFirestore,doc,onSnapshot,setDoc,updateDoc,deleteField,getStorage,ref,uploadBytesResumable,getDownloadURL,deleteObject,getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut;
+let db,st,auth,calRef,configMissing=false,errMsg='';
+const $=i=>document.getElementById(i);
+const DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+let days={},user=null,pickDay=null,progress=null,msg='';
+const adminMode=()=>location.hash==='#admin';
+const editor=()=>adminMode()&&!!user;
+
+async function setup(){
+  render();
+  try{
+    if(!firebaseConfig.projectId)throw new Error('firebaseConfig boş');
+    const V='https://www.gstatic.com/firebasejs/10.14.1/';
+    const [A,F,S,U]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-firestore.js'),import(V+'firebase-storage.js'),import(V+'firebase-auth.js')]);
+    ({initializeApp}=A);({getFirestore,doc,onSnapshot,setDoc,updateDoc,deleteField}=F);
+    ({getStorage,ref,uploadBytesResumable,getDownloadURL,deleteObject}=S);({getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut}=U);
+    const app=initializeApp(firebaseConfig);
+    db=getFirestore(app);st=getStorage(app);auth=getAuth(app);
+    calRef=doc(db,"takvim","aralik-2026");
+    onSnapshot(calRef,s=>{days=(s.exists()&&s.data().days)||{};render()},e=>console.error(e));
+    onAuthStateChanged(auth,u=>{user=u;render()});
+  }catch(e){configMissing=true;errMsg=e.message||String(e);console.error(e)}
+  render();
+}
+addEventListener('hashchange',render);
 
 function render(){
-  var root=$('root');root.textContent='';
-  var g=document.createElement('div');g.className='grid';
-  DOW.forEach(function(d){var e=document.createElement('div');e.className='dow';e.textContent=d;g.appendChild(e)});
+  const root=$('root');root.textContent='';
+  const g=document.createElement('div');g.className='grid';
+  DOW.forEach(d=>{const e=document.createElement('div');e.className='dow';e.textContent=d;g.appendChild(e)});
   g.appendChild(document.createElement('div')); // 1 Aralık 2026 Salı
-  for(var d=1;d<=31;d++){
-    var img=state.images[d];
-    var c=document.createElement('button');
-    c.className='cell'+(img?' has':'')+(editor?' edit':'');
-    if(img){var p=document.createElement('div');p.className='pic';p.style.backgroundImage='url("'+img+'")';c.appendChild(p)}
-    var n=document.createElement('span');n.className='n';n.textContent=d;c.appendChild(n);
-    if(img||editor){(function(day){c.addEventListener('click',function(){onDay(day)})})(d)}
-    else c.disabled=true;
+  for(let d=1;d<=31;d++){
+    const it=days[d];
+    const c=document.createElement('button');
+    c.className='cell'+(it?' has':'')+(editor()?' edit':'');
+    if(it){
+      if(it.type==='video'){const v=document.createElement('video');v.src=it.url+'#t=0.1';v.muted=true;v.playsInline=true;v.preload='metadata';c.appendChild(v)}
+      else{const p=document.createElement('div');p.className='pic';p.style.backgroundImage='url("'+it.url+'")';c.appendChild(p)}
+    }
+    const n=document.createElement('span');n.className='n';n.textContent=d;c.appendChild(n);
+    if(it||editor())c.addEventListener('click',()=>{it?openOv(d):choose(d)});else c.disabled=true;
     g.appendChild(c);
   }
   root.appendChild(g);
   renderBar();
 }
-function totalMB(){var t=0;for(var k in state.images)t+=state.images[k].length;return t/1048576}
+
 function renderBar(){
-  var b=$('bar');b.textContent='';
-  if(!editor)return;
-  var bar=document.createElement('div');bar.className='bar';
-  var s=document.createElement('span');
-  s.textContent='Yönetici modu · '+Object.keys(state.images).length+' gün · '+totalMB().toFixed(1)+' MB';
-  var btn=document.createElement('button');btn.className='b';btn.textContent='index.html indir';btn.disabled=!dirty;
-  btn.addEventListener('click',exportHtml);
-  bar.appendChild(s);bar.appendChild(btn);b.appendChild(bar);
-  var t=document.createElement('p');t.className='sub';
-  t.textContent='Bir güne dokunup görsel ekle. Bitince “index.html indir” de, indirdiğin dosyayı Vercel’e yükle.';
-  b.appendChild(t);
+  const b=$('bar');b.textContent='';
+  if(configMissing){const p=document.createElement('p');p.className='sub';p.textContent='Firebase bağlanamadı: '+errMsg;b.appendChild(p)}
+  if(configMissing||!adminMode())return;
+  if(!user){
+    const f=document.createElement('div');f.className='login';
+    const em=document.createElement('input');em.type='email';em.placeholder='E-posta';em.autocomplete='username';
+    const pw=document.createElement('input');pw.type='password';pw.placeholder='Şifre';pw.autocomplete='current-password';
+    const go=document.createElement('button');go.className='b';go.textContent='Giriş';
+    const doLogin=()=>signInWithEmailAndPassword(auth,em.value,pw.value).catch(()=>alert('Giriş başarısız.'));
+    go.addEventListener('click',doLogin);pw.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+    f.append(em,pw,go);b.appendChild(f);return;
+  }
+  const bar=document.createElement('div');bar.className='bar';
+  const s=document.createElement('span');
+  s.textContent=progress!==null?'Yükleniyor… %'+progress:(msg||'Yönetici modu · bir güne dokunup video ya da görsel ekle');
+  const out=document.createElement('button');out.className='b ghost';out.textContent='Çıkış';out.style.color='var(--fg)';
+  out.addEventListener('click',()=>signOut(auth));
+  bar.append(s,out);b.appendChild(bar);
+  if(progress!==null){const p=document.createElement('div');p.className='pbar';const i=document.createElement('i');i.style.width=progress+'%';p.appendChild(i);b.appendChild(p)}
 }
-function onDay(day){if(state.images[day])openOv(day);else if(editor)choose(day)}
-function choose(day){pickDay=day;var f=$('file');f.value='';f.click()}
-$('file').addEventListener('change',async function(){
-  var f=this.files&&this.files[0];if(!f||!pickDay)return;
-  try{
-    var url=await compress(f);
-    var old=state.images[pickDay];state.images[pickDay]=url;
-    if(totalMB()>30){if(old)state.images[pickDay]=old;else delete state.images[pickDay];alert('Toplam boyut çok büyüdü (30 MB). Daha küçük görseller deneyin.');return}
-    dirty=true;closeOv();render();
-  }catch(e){alert('Görsel okunamadı.')}
+
+function choose(day){if(progress!==null)return;pickDay=day;const f=$('file');f.value='';f.click()}
+
+$('file').addEventListener('change',function(){
+  const f=this.files&&this.files[0];if(!f||!pickDay)return;
+  const day=pickDay,old=days[day];
+  const type=f.type.startsWith('video')?'video':'image';
+  const ext=(f.name.split('.').pop()||(type==='video'?'mp4':'jpg')).toLowerCase().replace(/[^a-z0-9]/g,'');
+  const path='aralik-2026/'+day+'-'+Date.now()+'.'+ext;
+  const task=uploadBytesResumable(ref(st,path),f,{contentType:f.type,contentDisposition:'attachment; filename="aralik-'+day+'-etkinlik.'+ext+'"'});
+  progress=0;msg='';closeOv();renderBar();
+  task.on('state_changed',s=>{progress=Math.round(s.bytesTransferred/s.totalBytes*100);renderBar()},
+    e=>{progress=null;msg='Yükleme başarısız: '+e.code;renderBar()},
+    async()=>{
+      try{
+        const url=await getDownloadURL(task.snapshot.ref);
+        await setDoc(calRef,{days:{[day]:{url,path,type}}},{merge:true});
+        if(old&&old.path)deleteObject(ref(st,old.path)).catch(()=>{});
+        msg=day+' Aralık yüklendi ✓';
+      }catch(e){msg='Kayıt başarısız: '+(e.code||e.message)}
+      progress=null;renderBar();
+    });
 });
-async function compress(file){
-  var bmp=await createImageBitmap(file);
-  var s=Math.min(1,1600/Math.max(bmp.width,bmp.height));
-  var c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
-  var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
-  return c.toDataURL('image/jpeg',0.84);
-}
+
 function openOv(day){
-  $('ovt').textContent=day+' Aralık 2026';
-  $('big').src=state.images[day];
-  $('hint').textContent='';
-  var a=$('act');a.textContent='';
-  var dl=document.createElement('button');dl.className='b';dl.textContent='Görseli indir';
-  dl.addEventListener('click',function(){download(day)});a.appendChild(dl);
-  if(editor){
-    var ch=document.createElement('button');ch.className='b ghost';ch.textContent='Değiştir';
-    ch.addEventListener('click',function(){choose(day)});a.appendChild(ch);
-    var rm=document.createElement('button');rm.className='b ghost';rm.textContent='Kaldır';
-    rm.addEventListener('click',function(){delete state.images[day];dirty=true;closeOv();render()});a.appendChild(rm);
+  const it=days[day];if(!it)return;
+  $('ovt').textContent='December '+day+', 2026';
+  const m=$('media');m.textContent='';
+  if(it.type==='video'){const v=document.createElement('video');v.src=it.url;v.controls=true;v.autoplay=true;v.playsInline=true;v.loop=true;m.appendChild(v)}
+  else{const i=document.createElement('img');i.src=it.url;i.alt='Event';m.appendChild(i)}
+  $('hint').textContent='If the download doesn’t start, press and hold the video and choose Save.';
+  const a=$('act');a.textContent='';
+  const dl=document.createElement('a');dl.className='b';dl.textContent=it.type==='video'?'Download video':'Download image';
+  dl.href=it.url;dl.setAttribute('download','');dl.rel='noopener';a.appendChild(dl);
+  if(editor()){
+    const ch=document.createElement('button');ch.className='b ghost';ch.textContent='Değiştir';ch.addEventListener('click',()=>choose(day));a.appendChild(ch);
+    const rm=document.createElement('button');rm.className='b ghost';rm.textContent='Kaldır';
+    rm.addEventListener('click',async()=>{
+      if(!confirm(day+' Aralık içeriği silinsin mi?'))return;
+      closeOv();
+      try{await updateDoc(calRef,{['days.'+day]:deleteField()});if(it.path)deleteObject(ref(st,it.path)).catch(()=>{})}catch(e){alert('Silinemedi.')}
+    });a.appendChild(rm);
   }
   $('ov').classList.add('on');
 }
-function closeOv(){$('ov').classList.remove('on')}
+function closeOv(){$('ov').classList.remove('on');$('media').textContent=''}
 $('xb').addEventListener('click',closeOv);
-$('ov').addEventListener('click',function(e){if(e.target===this)closeOv()});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')closeOv()});
-function save(href,fn){var a=document.createElement('a');a.href=href;a.download=fn;document.body.appendChild(a);a.click();a.remove()}
-function download(day){
-  save(state.images[day],'aralik-'+day+'-etkinlik.jpg');
-  $('hint').textContent='İndirme başlamazsa görsele uzun basıp kaydedin.';
-}
-function exportHtml(){
-  var clone=document.documentElement.cloneNode(true);
-  clone.querySelector('#root').textContent='';
-  clone.querySelector('#bar').textContent='';
-  clone.querySelector('#ov').classList.remove('on');
-  clone.querySelector('#big').removeAttribute('src');
-  clone.querySelector('#state').textContent=JSON.stringify(state).replace(/</g,'\\u003c');
-  var html='<!doctype html>\n'+clone.outerHTML;
-  var u=URL.createObjectURL(new Blob([html],{type:'text/html'}));
-  save(u,'index.html');setTimeout(function(){URL.revokeObjectURL(u)},4000);
-  dirty=false;renderBar();
-}
-window.addEventListener('hashchange',function(){location.reload()});
-render();
-})();
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeOv()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeOv()});
+setup();
 </script>
 </body>
 </html>
